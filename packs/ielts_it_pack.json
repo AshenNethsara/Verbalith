@@ -1,0 +1,95 @@
+{
+  "pack_id": "ielts_it_pack",
+  "title": "IELTS Band 7-9 & Workplace/IT English",
+  "description": "High-impact discourse markers, IT/engineering communication phrases, and polite workplace rewrites.",
+  "category": "exam_career",
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "bundled_in_core": false,
+  "entries": [
+    {
+      "id": "cn_that_being_said",
+      "headword": "that being said",
+      "lemma_id": "that_being_said",
+      "entry_type": "connector",
+      "pos": "phrase",
+      "ipa_us": "/ðæt ˈbiː.ɪŋ sed/",
+      "ipa_uk": "/ðæt ˈbiː.ɪŋ sed/",
+      "cefr": "B2",
+      "register_tag": "neutral",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "එහෙම වුණත් / කෙසේ වෙතත්",
+      "usage_note": "Natural spoken & semi-formal transition to introduce a balanced counterpoint — great for IELTS Speaking Part 3 and design reviews.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "Used to introduce a contrasting point after acknowledging the previous statement.",
+          "example_1": "Remote work saves commuting time. That being said, spontaneous collaboration takes more effort.",
+          "example_2": "The prototype looks great; that being said, we still need load testing.",
+          "cloze_sentence": "SQLite is fast for local storage; {{blank}}, we still need cloud backup for device switches.",
+          "synonyms": ["having said that", "however", "nevertheless"],
+          "antonyms": ["furthermore", "moreover"],
+          "collocations": ["that being said, however"]
+        }
+      ]
+    },
+    {
+      "id": "col_stark_contrast",
+      "headword": "stark contrast",
+      "lemma_id": "stark_contrast",
+      "entry_type": "collocation",
+      "pos": "phrase",
+      "ipa_us": "/stɑːrk ˈkɑːn.træst/",
+      "ipa_uk": "/stɑːk ˈkɒn.trɑːst/",
+      "cefr": "C1",
+      "register_tag": "formal",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "පැහැදිලි / තියුණු වෙනසක්",
+      "usage_note": "High-scoring IELTS Writing Task 1 & 2 collocation. Commonly preceded by 'in' or 'stands in'.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "A very sharp, unmistakable difference between two things.",
+          "example_1": "The fast offline UI stands in stark contrast to the sluggish legacy web portal.",
+          "example_2": "There is a stark contrast between urban and rural internet speeds.",
+          "cloze_sentence": "The calm minimal theme stands in {{blank}} to cluttered ad-heavy apps.",
+          "synonyms": ["sharp contrast", "striking difference"],
+          "antonyms": ["close resemblance", "similarity"],
+          "collocations": ["in stark contrast to", "stands in stark contrast"]
+        }
+      ]
+    },
+    {
+      "id": "rw_polite_disagree",
+      "headword": "I see your point, though...",
+      "lemma_id": "polite_disagree",
+      "entry_type": "rewrite",
+      "pos": "phrase",
+      "ipa_us": "/aɪ siː jʊr pɔɪnt ðoʊ/",
+      "ipa_uk": "/aɪ siː jɔː pɔɪnt ðəʊ/",
+      "cefr": "B2",
+      "register_tag": "neutral",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "ඔබේ අදහස මට තේරෙනවා, නමුත්... (විනීතව එකඟ නොවීම)",
+      "usage_note": "Upgrades blunt 'You are wrong' / 'I don't agree' into collaborative workplace English for code reviews and meetings.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "A diplomatic way to acknowledge someone's argument before presenting an alternative view.",
+          "example_1": "I see your point, though caching locally would cut latency in half.",
+          "example_2": "I see your point, though we might want to verify the licensing first.",
+          "cloze_sentence": "{{blank}} starting with a smaller core pack will keep the APK under 30 MB.",
+          "synonyms": ["That's a fair point, however...", "I understand where you're coming from, but..."],
+          "antonyms": ["You're wrong"],
+          "collocations": ["I see your point, though"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "pack_id": "essential_idioms_phrasal",
+  "title": "Essential Idioms, Phrasal Verbs & Everyday Slang",
+  "description": "High-frequency spoken idioms, phrasal verbs, and register-tagged slang for natural English.",
+  "category": "practical",
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "bundled_in_core": true,
+  "entries": [
+    {
+      "id": "id_cut_corners",
+      "headword": "cut corners",
+      "lemma_id": "cut_corners",
+      "entry_type": "idiom",
+      "pos": "phrase",
+      "ipa_us": "/kʌt ˈkɔːr.nərz/",
+      "ipa_uk": "/kʌt ˈkɔː.nəz/",
+      "cefr": "B2",
+      "register_tag": "neutral",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "කාලය/මුදල් ඉතුරු කරන්න වැඩේ බාලෙට කරනවා",
+      "usage_note": "Safe for IELTS Speaking and workplace discussions; avoid in highly formal academic essays.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "To do something in the easiest, cheapest, or fastest way, often sacrificing quality or safety.",
+          "example_1": "If you cut corners on security testing, bugs will surface in production.",
+          "example_2": "The contractor cut corners by using cheaper wiring.",
+          "cloze_sentence": "We should never {{blank}} on data validation just to ship a day earlier.",
+          "synonyms": ["take shortcuts", "skimp on quality"],
+          "antonyms": ["go the extra mile", "be thorough"],
+          "collocations": ["cut corners on safety", "never cut corners"]
+        }
+      ]
+    },
+    {
+      "id": "pv_push_back",
+      "headword": "push back",
+      "lemma_id": "push_back",
+      "entry_type": "phrasal_verb",
+      "pos": "verb",
+      "ipa_us": "/pʊʃ bæk/",
+      "ipa_uk": "/pʊʃ bæk/",
+      "cefr": "B2",
+      "register_tag": "neutral",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "විරෝධය දක්වනවා / දිනය පස්සට දානවා",
+      "usage_note": "Two very common workplace meanings: (1) resist/challenge an idea politely ('push back on scope creep'), (2) postpone a meeting ('push back the call to 3 PM').",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "To resist or express polite opposition to a proposal, demand, or timeline.",
+          "example_1": "Engineers should push back when a deadline is unrealistic.",
+          "example_2": "Can we push back the release review by thirty minutes?",
+          "cloze_sentence": "The client asked for five extra features, so our lead had to {{blank}}.",
+          "synonyms": ["resist", "challenge", "postpone"],
+          "antonyms": ["comply", "bring forward"],
+          "collocations": ["push back on a request", "push back the deadline"]
+        }
+      ]
+    },
+    {
+      "id": "pv_wrap_up",
+      "headword": "wrap up",
+      "lemma_id": "wrap_up",
+      "entry_type": "phrasal_verb",
+      "pos": "verb",
+      "ipa_us": "/ræp ʌp/",
+      "ipa_uk": "/ræp ʌp/",
+      "cefr": "B1",
+      "register_tag": "neutral",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "වැඩක් හෝ රැස්වීමක් අවසන් කරනවා",
+      "usage_note": "Separable phrasal verb: both 'wrap up the meeting' and 'wrap it up' are natural.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "To bring a meeting, task, or activity to a neat conclusion.",
+          "example_1": "Let's wrap up the standup and get back to coding.",
+          "example_2": "I'll wrap up the final report before 5 PM.",
+          "cloze_sentence": "We only have two minutes left, so let's {{blank}} our discussion.",
+          "synonyms": ["conclude", "finish up", "wind down"],
+          "antonyms": ["kick off", "start"],
+          "collocations": ["wrap up a meeting", "wrap things up"]
+        }
+      ]
+    },
+    {
+      "id": "sl_my_bad",
+      "headword": "my bad",
+      "lemma_id": "my_bad",
+      "entry_type": "slang",
+      "pos": "phrase",
+      "ipa_us": "/maɪ bæd/",
+      "ipa_uk": "/maɪ bæd/",
+      "cefr": "B1",
+      "register_tag": "slang",
+      "region_tag": "us",
+      "ielts_work_safe": false,
+      "is_mature": false,
+      "sinhala_hint": "මගේ වැරැද්ද / සොරි (ඉතා සැහැල්ලු)",
+      "usage_note": "Casual spoken/chat apology with friends or close teammates. Do NOT use in IELTS Writing or formal client emails — use 'My apologies for the oversight' instead.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "A casual way to admit a minor mistake.",
+          "example_1": "Oh, I forgot to attach the PDF — my bad!",
+          "example_2": "My bad, I thought the call started at four.",
+          "cloze_sentence": "I pushed to the wrong branch — {{blank}}, fixing it now!",
+          "synonyms": ["my fault", "sorry about that"],
+          "antonyms": [],
+          "collocations": ["my bad, totally missed that"]
+        }
+      ]
+    },
+    {
+      "id": "sl_knackered",
+      "headword": "knackered",
+      "lemma_id": "knackered",
+      "entry_type": "slang",
+      "pos": "adjective",
+      "ipa_us": "/ˈnæk.ərd/",
+      "ipa_uk": "/ˈnæk.əd/",
+      "cefr": "B2",
+      "register_tag": "slang",
+      "region_tag": "uk",
+      "ielts_work_safe": false,
+      "is_mature": false,
+      "sinhala_hint": "හොඳටම මහන්සියි (UK slang)",
+      "usage_note": "Very common British informal slang for 'exhausted'. Not used in formal writing; US equivalent is 'beat' or 'wiped out'.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "Extremely tired or exhausted (British informal).",
+          "example_1": "I'm completely knackered after debugging that release all night.",
+          "example_2": "After a ten-kilometer run, we were all knackered.",
+          "cloze_sentence": "I barely slept during finals week, so I'm absolutely {{blank}} today.",
+          "synonyms": ["exhausted", "beat", "wiped out"],
+          "antonyms": ["energized", "refreshed"],
+          "collocations": ["absolutely knackered", "completely knackered"]
+        }
+      ]
+    }
+  ]
+}

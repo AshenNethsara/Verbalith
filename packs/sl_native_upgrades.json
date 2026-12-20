@@ -1,0 +1,123 @@
+{
+  "pack_id": "sl_native_upgrades",
+  "title": "Sri Lankan & South Asian -> International Native Upgrades",
+  "description": "Side-by-side upgrades fixing common L1-transfer phrases for IELTS, interviews, and global teams.",
+  "category": "upgrades",
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "bundled_in_core": false,
+  "entries": [
+    {
+      "id": "up_graduated_not_passed_out",
+      "headword": "graduated from university",
+      "lemma_id": "graduate",
+      "entry_type": "upgrade",
+      "pos": "phrase",
+      "ipa_us": "/ˈɡrædʒ.u.eɪ.tɪd frʌm ˌjuː.nəˈvɜːr.sə.ti/",
+      "ipa_uk": "/ˈɡrædʒ.u.eɪ.tɪd frɒm ˌjuː.nɪˈvɜː.sə.ti/",
+      "cefr": "B1",
+      "register_tag": "neutral",
+      "region_tag": "sl_sa",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "'Passed out from uni' වෙනුවට -> 'Graduated from university'",
+      "usage_note": "Avoid 'passed out from university' in international English — to native speakers, 'pass out' means to faint or lose consciousness!",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "Natural international phrasing for completing a degree (replaces South Asian 'passed out from uni').",
+          "example_1": "I graduated from university with a degree in Computer Science.",
+          "example_2": "She graduated in 2026 and joined a software team.",
+          "cloze_sentence": "He {{blank}} in 2025 before starting his master's degree.",
+          "synonyms": ["completed my degree", "earned my degree"],
+          "antonyms": [],
+          "collocations": ["graduated from university", "graduated with honors"]
+        }
+      ]
+    },
+    {
+      "id": "up_get_back_not_revert_back",
+      "headword": "get back to you",
+      "lemma_id": "get_back_to",
+      "entry_type": "upgrade",
+      "pos": "phrase",
+      "ipa_us": "/ɡet bæk tuː juː/",
+      "ipa_uk": "/ɡet bæk tuː juː/",
+      "cefr": "B1",
+      "register_tag": "neutral",
+      "region_tag": "sl_sa",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "'Revert back' වෙනුවට -> 'Get back to you / Reply'",
+      "usage_note": "'Revert back' is redundant ('revert' already means 'return to a previous state' — e.g., git revert). In emails, say 'I'll get back to you' or 'I'll follow up'.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "Natural phrasing for replying later with an answer or update (replaces 'revert back').",
+          "example_1": "Let me check the logs and get back to you by noon.",
+          "example_2": "Thanks for reaching out — I'll get back to you tomorrow.",
+          "cloze_sentence": "I'll confirm the schedule with the team and {{blank}} this afternoon.",
+          "synonyms": ["follow up with you", "reply to you"],
+          "antonyms": [],
+          "collocations": ["get back to you shortly", "get back to me on this"]
+        }
+      ]
+    },
+    {
+      "id": "up_drop_by_not_come_and_go",
+      "headword": "drop by / pop in",
+      "lemma_id": "drop_by",
+      "entry_type": "upgrade",
+      "pos": "phrasal_verb",
+      "ipa_us": "/drɑːp baɪ/",
+      "ipa_uk": "/drɒp baɪ/",
+      "cefr": "B1",
+      "register_tag": "casual",
+      "region_tag": "sl_sa",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "'I'll come and go' (එහෙනම් ගිහින් එන්නම් / ඇවිත් යන්නම්) වෙනුවට -> 'I'll drop by' හෝ 'See you soon'",
+      "usage_note": "Literal Sinhala translation 'I'll come and go' sounds confusing to native speakers. Use 'I'll drop by' for a quick visit, or 'I'll head off now, see you soon!' when leaving.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "To make a short, casual visit (replaces literal 'come and go').",
+          "example_1": "Feel free to drop by the office whenever you're in town.",
+          "example_2": "I'll pop in for ten minutes to drop off the notes.",
+          "cloze_sentence": "If you're near the campus tomorrow, {{blank}} for a quick coffee.",
+          "synonyms": ["stop by", "swing by"],
+          "antonyms": [],
+          "collocations": ["drop by anytime", "pop in for a minute"]
+        }
+      ]
+    },
+    {
+      "id": "up_discuss_not_discuss_about",
+      "headword": "discuss [topic]",
+      "lemma_id": "discuss",
+      "entry_type": "upgrade",
+      "pos": "verb",
+      "ipa_us": "/dɪˈskʌs/",
+      "ipa_uk": "/dɪˈskʌs/",
+      "cefr": "B1",
+      "register_tag": "neutral",
+      "region_tag": "sl_sa",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "'Discuss about' වෙනුවට -> 'Discuss' (about අවශ්‍ය නැත)",
+      "usage_note": "'Discuss' is a transitive verb — never add 'about' after it. Say 'discuss the plan' (or 'talk about the plan'). Same rule for 'return' (not 'return back') and 'order' (not 'order for').",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "To talk about a subject with someone (takes a direct object with no 'about').",
+          "example_1": "Let's discuss the release timeline in today's meeting.",
+          "example_2": "The essay discusses the impact of automation on entry-level jobs.",
+          "cloze_sentence": "We need to {{blank}} the database schema before writing code.",
+          "synonyms": ["talk about", "go over"],
+          "antonyms": [],
+          "collocations": ["discuss the issue", "discuss in detail"]
+        }
+      ]
+    }
+  ]
+}

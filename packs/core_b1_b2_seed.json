@@ -1,0 +1,179 @@
+{
+  "pack_id": "core_b1_b2",
+  "title": "Core B1-B2 High-Utility Vocabulary",
+  "description": "Essential B1-C1 words with word families, collocations, cloze contexts, and optional Sinhala nuance hints.",
+  "category": "core",
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "bundled_in_core": true,
+  "entries": [
+    {
+      "id": "w_mitigate_v",
+      "headword": "mitigate",
+      "lemma_id": "mitigate",
+      "entry_type": "word",
+      "pos": "verb",
+      "ipa_us": "/ˈmɪt.ɪ.ɡeɪt/",
+      "ipa_uk": "/ˈmɪt.ɪ.ɡeɪt/",
+      "cefr": "C1",
+      "register_tag": "formal",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "අවදානම හෝ හානිය අඩු කරනවා / සමනය කරනවා",
+      "usage_note": "Always pair with a negative noun (risk, impact, damage) — never say 'mitigate a problem' when 'solve' is meant, and never mitigate a positive outcome.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "To make something harmful, unpleasant, or bad less severe or serious.",
+          "example_1": "Rate limiting helps mitigate the risk of DDoS attacks.",
+          "example_2": "Early warning systems can significantly mitigate flood damage.",
+          "cloze_sentence": "We added automated backups to {{blank}} the risk of data loss.",
+          "synonyms": ["alleviate", "reduce", "curb"],
+          "antonyms": ["aggravate", "exacerbate"],
+          "collocations": ["mitigate risk", "mitigate the impact", "mitigate damage"]
+        }
+      ]
+    },
+    {
+      "id": "w_mitigation_n",
+      "headword": "mitigation",
+      "lemma_id": "mitigate",
+      "entry_type": "word",
+      "pos": "noun",
+      "ipa_us": "/ˌmɪt.ɪˈɡeɪ.ʃən/",
+      "ipa_uk": "/ˌmɪt.ɪˈɡeɪ.ʃən/",
+      "cefr": "C1",
+      "register_tag": "formal",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "හානිය අවම කිරීමේ ක්‍රියාවලිය",
+      "usage_note": "Frequently used as a noun modifier in IT security and policy: 'risk mitigation', 'mitigation strategy'.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "The action of reducing the severity, seriousness, or painfulness of something.",
+          "example_1": "The engineering team documented a clear mitigation strategy before launch.",
+          "example_2": "Climate mitigation requires both policy reform and clean energy investment.",
+          "cloze_sentence": "Our incident report outlines three key risk {{blank}} steps.",
+          "synonyms": ["reduction", "alleviation"],
+          "antonyms": ["escalation", "aggravation"],
+          "collocations": ["risk mitigation", "mitigation strategy", "disaster mitigation"]
+        }
+      ]
+    },
+    {
+      "id": "w_resilient_adj",
+      "headword": "resilient",
+      "lemma_id": "resilient",
+      "entry_type": "word",
+      "pos": "adjective",
+      "ipa_us": "/rɪˈzɪl.jənt/",
+      "ipa_uk": "/rɪˈzɪl.jənt/",
+      "cefr": "B2",
+      "register_tag": "neutral",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "අභියෝග වලින් ඉක්මනින් යථා තත්ත්වයට පත්වෙන / ඔරොත්තු දෙන",
+      "usage_note": "Works naturally for people, economies, and software systems ('a resilient architecture').",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "Able to recover quickly from difficult conditions, setbacks, or failures.",
+          "example_1": "Offline-first apps stay resilient even when mobile networks drop.",
+          "example_2": "Small businesses proved remarkably resilient during the downturn.",
+          "cloze_sentence": "We redesigned the payment service to be more {{blank}} against server outages.",
+          "synonyms": ["robust", "adaptable", "tough"],
+          "antonyms": ["fragile", "vulnerable"],
+          "collocations": ["resilient system", "remarkably resilient", "financially resilient"]
+        }
+      ]
+    },
+    {
+      "id": "w_resilience_n",
+      "headword": "resilience",
+      "lemma_id": "resilient",
+      "entry_type": "word",
+      "pos": "noun",
+      "ipa_us": "/rɪˈzɪl.jəns/",
+      "ipa_uk": "/rɪˈzɪl.jəns/",
+      "cefr": "B2",
+      "register_tag": "neutral",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "ඔරොත්තු දීමේ හැකියාව / නැවත නැඟී සිටීමේ ශක්තිය",
+      "usage_note": "Uncountable noun — say 'build resilience', not 'build a resilience'.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "The capacity to withstand or recover quickly from difficulties.",
+          "example_1": "Regular testing builds resilience into distributed software.",
+          "example_2": "The community showed extraordinary resilience after the storm.",
+          "cloze_sentence": "Long-term career growth depends as much on {{blank}} as on raw talent.",
+          "synonyms": ["grit", "robustness", "endurance"],
+          "antonyms": ["fragility", "weakness"],
+          "collocations": ["build resilience", "emotional resilience", "system resilience"]
+        }
+      ]
+    },
+    {
+      "id": "w_pragmatic_adj",
+      "headword": "pragmatic",
+      "lemma_id": "pragmatic",
+      "entry_type": "word",
+      "pos": "adjective",
+      "ipa_us": "/præɡˈmæt.ɪk/",
+      "ipa_uk": "/præɡˈmæt.ɪk/",
+      "cefr": "C1",
+      "register_tag": "formal",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "ප්‍රායෝගිකව හිතන / යථාර්ථවාදී",
+      "usage_note": "Stronger and more professional than 'practical' when describing decisions or approaches in IELTS and engineering.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "Dealing with things sensibly and realistically based on practical considerations rather than theory.",
+          "example_1": "Shipping a lean v1.0 first is a pragmatic engineering decision.",
+          "example_2": "Governments need a pragmatic approach to balancing growth and sustainability.",
+          "cloze_sentence": "Instead of chasing perfection, the team took a {{blank}} approach to meet the deadline.",
+          "synonyms": ["practical", "realistic", "sensible"],
+          "antonyms": ["idealistic", "impractical"],
+          "collocations": ["pragmatic approach", "pragmatic solution", "pragmatic decision"]
+        }
+      ]
+    },
+    {
+      "id": "w_nuance_n",
+      "headword": "nuance",
+      "lemma_id": "nuance",
+      "entry_type": "word",
+      "pos": "noun",
+      "ipa_us": "/ˈnuː.ɑːns/",
+      "ipa_uk": "/ˈnjuː.ɑːns/",
+      "cefr": "C1",
+      "register_tag": "formal",
+      "region_tag": "global",
+      "ielts_work_safe": true,
+      "is_mature": false,
+      "sinhala_hint": "සියුම් වෙනස / සූක්ෂම අර්ථය",
+      "usage_note": "Note US (/nuː-/) vs UK (/njuː-/) pronunciation difference.",
+      "source_license": "CC-BY-SA-4.0",
+      "senses": [
+        {
+          "definition": "A subtle difference in meaning, tone, expression, or feeling.",
+          "example_1": "Direct translation often misses the cultural nuance of an idiom.",
+          "example_2": "A skilled speaker notices the nuance between 'frugal' and 'cheap'.",
+          "cloze_sentence": "Understanding the {{blank}} between formal and casual phrases prevents awkward mistakes.",
+          "synonyms": ["subtlety", "shade of meaning"],
+          "antonyms": ["bluntness", "oversimplification"],
+          "collocations": ["subtle nuance", "cultural nuance", "capture the nuance"]
+        }
+      ]
+    }
+  ]
+}
