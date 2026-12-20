@@ -5,7 +5,7 @@ class PacksScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final downloadablePacks = const [
+    const downloadablePacks = [
       (
         'IELTS Band 7–9 & Workplace/IT',
         'Academic connectors, high-scoring collocations, and diplomatic code-review rewrites.',
