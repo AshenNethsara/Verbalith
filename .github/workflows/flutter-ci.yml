@@ -34,6 +34,8 @@ jobs:
           if [ ! -d "android" ]; then
             flutter create --platforms=android --org lk.verbalith --project-name verbalith .
             rm -f test/widget_test.dart
+            sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/' android/settings.gradle
+            grep "org.jetbrains.kotlin.android" android/settings.gradle
           fi
           flutter pub get
 
