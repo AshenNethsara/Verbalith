@@ -1,0 +1,28 @@
+name: Verbalith ETL & Data Integrity CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-etl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build core SQLite + FTS5 DB
+        run: python3 scripts/etl/build_db.py
+
+      - name: Build compressed packs & SHA-256 manifest
+        run: python3 scripts/etl/build_packs.py
+
+      - name: Run ETL verification tests
+        run: python3 scripts/etl/test_etl.py
