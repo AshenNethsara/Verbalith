@@ -1,0 +1,32 @@
+# Secrets & Environment
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+
+# Python & ETL
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+scripts/etl/raw_cache/
+dist/
+
+# Flutter & Android
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+app/build/
+app/.idea/
+*.iml
+*.apk
+*.aab
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
