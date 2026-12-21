@@ -296,8 +296,7 @@ class _VaultScreenState extends State<VaultScreen> {
                     ],
                   ),
                   Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 8,
                     children: [
                       Text(w.word,

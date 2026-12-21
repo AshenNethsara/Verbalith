@@ -484,8 +484,7 @@ class _BentoHomeScreenState extends State<BentoHomeScreen> {
                 )
               else ...[
                 Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 8,
                   children: [
                     Text(
