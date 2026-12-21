@@ -1,7 +1,7 @@
 name: verbalith
-description: Offline-first, deterministic B1+ English vocabulary and practical English mastery app.
+description: Minimal dark-mode Bento personal vocabulary vault with 5 active recall modes and online auto-fill.
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -15,7 +15,6 @@ dependencies:
   shared_preferences: ^2.3.2
   flutter_tts: ^4.0.2
   http: ^1.2.2
-  crypto: ^3.0.5
 
 dev_dependencies:
   flutter_test:
@@ -24,5 +23,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/db/core_vocab.db
