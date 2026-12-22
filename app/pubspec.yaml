@@ -1,7 +1,7 @@
 name: verbalith
-description: Minimal dark-mode Bento personal vocabulary vault with 5 active recall modes and online auto-fill.
+description: Calm, offline-first personal vocabulary vault powered by FSRS-5 spaced repetition and 5 active recall modes.
 publish_to: 'none'
-version: 2.0.0+2
+version: 3.0.0+3
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

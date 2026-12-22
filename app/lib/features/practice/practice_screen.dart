@@ -10,7 +10,7 @@ class PracticeScreen extends StatefulWidget {
   final String initialScope;
   final SettingsStore settings;
   final AudioService audio;
-  final Future<void> Function(VaultWord updatedWord) onWordReviewed;
+  final Future<void> Function(VaultWord updatedWord, ReviewRating rating, PracticeMode mode) onWordReviewed;
   final Future<void> Function(VaultWord updatedWord) onSaveSentence;
   final VoidCallback onAddWord;
 
@@ -67,18 +67,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _rebuildQueue() {
-    List<VaultWord> pool = List.of(widget.words);
-    if (_scope == 'due') {
-      final due = pool.where((w) => w.status != WordStatus.mastered).toList();
-      pool = due.isNotEmpty ? due : pool;
-    } else if (_scope == 'weak') {
-      pool = pool
-          .where((w) => w.lapses > 0 || w.status == WordStatus.learning)
-          .toList();
-    } else if (_scope == 'starred') {
-      pool = pool.where((w) => w.starred).toList();
-    }
-    _queue = pool;
+    _queue = Fsrs5Engine.buildGentleQueue(
+      widget.words,
+      scope: _scope,
+      sessionCap: widget.settings.sessionCap,
+    );
     _idx = 0;
     _revealed = false;
     _typedFeedback = null;
@@ -105,8 +98,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Future<void> _rate(VaultWord item, ReviewRating rating) async {
-    final updated = VaultSrsEngine.review(item, rating, mode: _mode);
-    await widget.onWordReviewed(updated);
+    final updated = Fsrs5Engine.review(
+      item,
+      rating,
+      mode: _mode,
+      desiredRetention: widget.settings.desiredRetention,
+    );
+    await widget.onWordReviewed(updated, rating, _mode);
     if (!mounted) return;
     setState(() {
       _idx += 1;
@@ -469,50 +467,55 @@ class _PracticeScreenState extends State<PracticeScreen> {
         else
           Row(
             children: [
-              Expanded(
-                child: FilledButton.tonal(
-                  onPressed: () => _rate(item, ReviewRating.again),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: VerbalithColors.rose.withOpacity(0.14),
-                    foregroundColor: VerbalithColors.rose,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+              for (final entry in [
+                (ReviewRating.again, VerbalithColors.rose),
+                (ReviewRating.hard, const Color(0xFFF59E0B)),
+                (ReviewRating.good, VerbalithColors.indigo),
+                (ReviewRating.easy, VerbalithColors.emerald),
+              ])
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: FilledButton.tonal(
+                      onPressed: () => _rate(item, entry.$1),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: entry.$2.withOpacity(0.14),
+                        foregroundColor: entry.$2,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 10, horizontal: 4),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            entry.$1.label,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            Fsrs5Engine.previewIntervalLabel(
+                              item,
+                              entry.$1,
+                              mode: _mode,
+                              desiredRetention:
+                                  widget.settings.desiredRetention,
+                            ),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: entry.$2.withOpacity(0.8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  child: const Text('Again',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.tonal(
-                  onPressed: () => _rate(item, ReviewRating.good),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: VerbalithColors.indigo.withOpacity(0.14),
-                    foregroundColor: VerbalithColors.indigo,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('Good',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.tonal(
-                  onPressed: () => _rate(item, ReviewRating.mastered),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: VerbalithColors.emerald.withOpacity(0.14),
-                    foregroundColor: VerbalithColors.emerald,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('Mastered',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ),
             ],
           ),
       ],

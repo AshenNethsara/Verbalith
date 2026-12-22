@@ -34,6 +34,14 @@ jobs:
             sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.1.0"/' android/settings.gradle
             sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle
             sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle
+            python3 - << 'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          tts_q = '    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n'
+          if 'TTS_SERVICE' not in s:
+              s = s.replace('<application', tts_q + '    <application', 1)
+              open(p, 'w').write(s)
+          PY
           fi
           flutter pub get
 
@@ -50,7 +58,7 @@ jobs:
       - name: Upload Split Release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: verbalith-v2.0.0-split-apks
+          name: verbalith-v3.0.0-split-apks
           path: |
             app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
             app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk

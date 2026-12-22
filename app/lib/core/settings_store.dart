@@ -2,22 +2,25 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsStore extends ChangeNotifier {
-  static const _kDark = 'v2_dark_mode';
-  static const _kSinhala = 'v2_show_sinhala';
-  static const _kAccent = 'v2_accent';
-  static const _kDailyGoal = 'v2_daily_goal';
+  static const _kDark = 'v3_dark_mode';
+  static const _kSinhala = 'v3_show_sinhala';
+  static const _kAccent = 'v3_accent';
+  static const _kSessionCap = 'v3_gentle_session_cap';
+  static const _kRetention = 'v3_desired_retention';
 
   bool isDark = true;
   bool showSinhala = true;
   String accent = 'en-GB';
-  int dailyGoal = 10;
+  int sessionCap = 20;
+  double desiredRetention = 0.90;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     isDark = prefs.getBool(_kDark) ?? true;
     showSinhala = prefs.getBool(_kSinhala) ?? true;
     accent = prefs.getString(_kAccent) ?? 'en-GB';
-    dailyGoal = prefs.getInt(_kDailyGoal) ?? 10;
+    sessionCap = prefs.getInt(_kSessionCap) ?? 20;
+    desiredRetention = prefs.getDouble(_kRetention) ?? 0.90;
     notifyListeners();
   }
 
@@ -42,10 +45,10 @@ class SettingsStore extends ChangeNotifier {
     await prefs.setString(_kAccent, accent);
   }
 
-  Future<void> setDailyGoal(int goal) async {
-    dailyGoal = goal.clamp(5, 50);
+  Future<void> setSessionCap(int cap) async {
+    sessionCap = cap.clamp(10, 50);
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_kDailyGoal, dailyGoal);
+    await prefs.setInt(_kSessionCap, sessionCap);
   }
 }

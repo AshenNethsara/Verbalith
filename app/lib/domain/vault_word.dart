@@ -29,7 +29,17 @@ enum PracticeMode {
   const PracticeMode(this.label);
 }
 
-enum ReviewRating { again, good, mastered }
+/// FSRS-5 4-grade review rating (1=Again, 2=Hard, 3=Good, 4=Easy).
+enum ReviewRating {
+  again(1, 'Again'),
+  hard(2, 'Hard'),
+  good(3, 'Good'),
+  easy(4, 'Easy');
+
+  final int grade;
+  final String label;
+  const ReviewRating(this.grade, this.label);
+}
 
 class VaultWord {
   final String id;
@@ -53,6 +63,8 @@ class VaultWord {
   final double difficulty;
   final int intervalDays;
   final int dueAt;
+  final int lastReviewedAt;
+  final bool isLeech;
   final List<String> userSentences;
   final int createdAt;
 
@@ -78,9 +90,13 @@ class VaultWord {
     this.difficulty = 5.0,
     this.intervalDays = 0,
     this.dueAt = 0,
+    this.lastReviewedAt = 0,
+    this.isLeech = false,
     this.userSentences = const [],
     this.createdAt = 0,
   });
+
+  String get normalizedWord => word.trim().toLowerCase();
 
   bool get hasDeepDetails =>
       synonyms.isNotEmpty ||
@@ -112,6 +128,8 @@ class VaultWord {
     double? difficulty,
     int? intervalDays,
     int? dueAt,
+    int? lastReviewedAt,
+    bool? isLeech,
     List<String>? userSentences,
     int? createdAt,
   }) {
@@ -137,6 +155,8 @@ class VaultWord {
       difficulty: difficulty ?? this.difficulty,
       intervalDays: intervalDays ?? this.intervalDays,
       dueAt: dueAt ?? this.dueAt,
+      lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
+      isLeech: isLeech ?? this.isLeech,
       userSentences: userSentences ?? this.userSentences,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -165,6 +185,8 @@ class VaultWord {
       'difficulty': difficulty,
       'interval_days': intervalDays,
       'due_at': dueAt,
+      'last_reviewed_at': lastReviewedAt,
+      'is_leech': isLeech ? 1 : 0,
       'user_sentences_json': jsonEncode(userSentences),
       'created_at': createdAt,
     };
@@ -203,6 +225,8 @@ class VaultWord {
       difficulty: (m['difficulty'] as num?)?.toDouble() ?? 5.0,
       intervalDays: (m['interval_days'] as num?)?.toInt() ?? 0,
       dueAt: (m['due_at'] as num?)?.toInt() ?? 0,
+      lastReviewedAt: (m['last_reviewed_at'] as num?)?.toInt() ?? 0,
+      isLeech: (m['is_leech'] ?? 0) == 1 || m['is_leech'] == true,
       userSentences: decodeList(m['user_sentences_json']),
       createdAt: (m['created_at'] as num?)?.toInt() ?? 0,
     );
@@ -231,6 +255,8 @@ class VaultWord {
       'difficulty': difficulty,
       'intervalDays': intervalDays,
       'dueAt': dueAt,
+      'lastReviewedAt': lastReviewedAt,
+      'isLeech': isLeech,
       'userSentences': userSentences,
       'createdAt': createdAt,
     };
@@ -238,7 +264,12 @@ class VaultWord {
 
   factory VaultWord.fromBackupJson(Map<String, dynamic> j) {
     List<String> asStrings(dynamic raw) {
-      if (raw is List) return raw.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+      if (raw is List) {
+        return raw
+            .map((e) => e.toString().trim())
+            .where((s) => s.isNotEmpty)
+            .toList();
+      }
       return const [];
     }
 
@@ -264,67 +295,251 @@ class VaultWord {
       difficulty: (j['difficulty'] as num?)?.toDouble() ?? 5.0,
       intervalDays: (j['intervalDays'] as num?)?.toInt() ?? 0,
       dueAt: (j['dueAt'] as num?)?.toInt() ?? 0,
+      lastReviewedAt: (j['lastReviewedAt'] as num?)?.toInt() ?? 0,
+      isLeech: j['isLeech'] == true,
       userSentences: asStrings(j['userSentences']),
-      createdAt: (j['createdAt'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
+      createdAt: (j['createdAt'] as num?)?.toInt() ??
+          DateTime.now().millisecondsSinceEpoch,
     );
   }
 }
 
-class VaultSrsEngine {
-  /// Deterministic FSRS-inspired scheduler for Personal Vocabulary Vault.
+/// Pure-Dart FSRS-5 (19-parameter) Spaced Repetition Engine with
+/// Gentle Catch-Up backlog throttling and automatic Leech detection.
+class Fsrs5Engine {
+  static const List<double> w = [
+    0.40255, // w0: initial stability Again
+    1.18385, // w1: initial stability Hard
+    3.173, // w2: initial stability Good
+    15.69105, // w3: initial stability Easy
+    7.1949, // w4: initial difficulty base
+    0.5345, // w5: initial difficulty slope
+    1.4604, // w6: difficulty delta
+    0.0046, // w7: mean reversion weight
+    1.54575, // w8: stability recall factor
+    0.1192, // w9: stability power decay
+    1.01925, // w10: retrievability gain
+    1.9395, // w11: lapse stability base
+    0.11, // w12: lapse difficulty power
+    0.29605, // w13: lapse stability power
+    2.2698, // w14: lapse retrievability gain
+    0.2315, // w15: Hard penalty multiplier
+    2.9898, // w16: Easy bonus multiplier
+    0.51655, // w17: same-day stability exponent
+    0.6621, // w18: same-day stability offset
+  ];
+
+  static const double _factor = 19.0 / 81.0;
+  static const int defaultLeechThreshold = 4;
+  static const int maxIntervalDays = 365;
+
+  /// Power-law forgetting curve: R(t, S) = (1 + (19/81) * (t / S))^-0.5.
+  /// Verified: when t == S, R(S, S) == 0.9.
+  static double retrievability(double elapsedDays, double stability) {
+    if (stability <= 0.0) return 0.0;
+    if (elapsedDays <= 0.0) return 1.0;
+    return math.pow(1.0 + _factor * (elapsedDays / stability), -0.5).toDouble();
+  }
+
+  /// Computes next review interval (days) for desired retention r in (0, 1).
+  static int nextInterval(double stability, {double desiredRetention = 0.90}) {
+    final r = desiredRetention.clamp(0.70, 0.97);
+    final raw = (stability / _factor) * (math.pow(r, -2.0) - 1.0);
+    return raw.round().clamp(1, maxIntervalDays);
+  }
+
+  static double _initialDifficulty(int grade) {
+    return (w[4] - math.exp(w[5] * (grade - 1)) + 1.0).clamp(1.0, 10.0);
+  }
+
+  static double _nextDifficulty(double d, int grade) {
+    final deltaD = -w[6] * (grade - 3);
+    final damped = d + deltaD * ((10.0 - d) / 9.0);
+    final targetD0 = _initialDifficulty(4);
+    return (w[7] * targetD0 + (1.0 - w[7]) * damped).clamp(1.0, 10.0);
+  }
+
+  static double _stabilityAfterRecall(
+    double d,
+    double s,
+    double r,
+    int grade,
+  ) {
+    final hardPenalty = grade == 2 ? w[15] : 1.0;
+    final easyBonus = grade == 4 ? w[16] : 1.0;
+    final inc = math.exp(w[8]) *
+        (11.0 - d) *
+        math.pow(s, -w[9]) *
+        (math.exp(w[10] * (1.0 - r)) - 1.0) *
+        hardPenalty *
+        easyBonus;
+    return (s * (inc + 1.0)).clamp(0.1, 3650.0);
+  }
+
+  static double _stabilityAfterLapse(double d, double s, double r) {
+    final nextS = w[11] *
+        math.pow(d, -w[12]) *
+        (math.pow(s + 1.0, w[13]) - 1.0) *
+        math.exp(w[14] * (1.0 - r));
+    return math.min(s, nextS).clamp(0.1, 3650.0);
+  }
+
+  static double _sameDayStability(double s, int grade) {
+    return (s * math.exp(w[17] * (grade - 3 + w[18]))).clamp(0.1, 3650.0);
+  }
+
+  /// Reviews a VaultWord using exact FSRS-5 equations and returns the updated state.
   static VaultWord review(
     VaultWord card,
     ReviewRating rating, {
     required PracticeMode mode,
     DateTime? now,
+    double desiredRetention = 0.90,
+    int leechThreshold = defaultLeechThreshold,
   }) {
     final ts = now ?? DateTime.now();
-    double difficulty = card.difficulty;
-    double stability = card.stability;
-    int lapses = card.lapses;
-    final int reviews = card.reviews + 1;
-    int intervalDays;
-    WordStatus nextStatus;
+    final nowMs = ts.millisecondsSinceEpoch;
+    final g = rating.grade;
+    final isFirstReview = card.reviews == 0 || card.stability <= 0.0;
 
-    if (rating == ReviewRating.again) {
-      lapses += 1;
-      difficulty = math.min(10.0, difficulty + 0.8);
-      stability = math.max(0.5, stability * 0.4);
-      intervalDays = 0;
-      nextStatus = WordStatus.learning;
-    } else if (rating == ReviewRating.mastered) {
-      difficulty = math.max(1.0, difficulty - 0.5);
-      stability = math.max(21.0, stability * 3.0);
-      intervalDays = math.max(21, stability.round());
-      nextStatus = WordStatus.mastered;
+    double nextD;
+    double nextS;
+    int lapses = card.lapses;
+
+    if (isFirstReview) {
+      nextS = w[g - 1];
+      nextD = _initialDifficulty(g);
+      if (rating == ReviewRating.again) {
+        lapses += 1;
+      }
     } else {
-      final baseS = stability <= 0 ? 1.5 : stability;
-      final modeBonus = (mode == PracticeMode.cloze ||
-              mode == PracticeMode.reverse ||
-              mode == PracticeMode.sentence)
-          ? 2.6
-          : 2.2;
-      final diffFactor = math.max(0.65, 1.35 - (difficulty * 0.06));
-      stability = math.min(3650.0, baseS * modeBonus * diffFactor);
-      difficulty = math.max(1.0, difficulty - 0.15);
-      intervalDays = math.max(1, stability.round());
-      nextStatus = (intervalDays >= 21 || reviews >= 4)
-          ? WordStatus.mastered
-          : WordStatus.learning;
+      final elapsedDays = card.lastReviewedAt > 0
+          ? math.max(0.0, (nowMs - card.lastReviewedAt) / 86400000.0)
+          : math.max(0.0, card.intervalDays.toDouble());
+
+      nextD = _nextDifficulty(card.difficulty, g);
+
+      if (elapsedDays < 1.0) {
+        // FSRS-5 explicit same-day stability formula
+        nextS = _sameDayStability(card.stability, g);
+        if (rating == ReviewRating.again) {
+          lapses += 1;
+        }
+      } else {
+        final r = retrievability(elapsedDays, card.stability);
+        if (rating == ReviewRating.again) {
+          lapses += 1;
+          nextS = _stabilityAfterLapse(nextD, card.stability, r);
+        } else {
+          nextS = _stabilityAfterRecall(nextD, card.stability, r, g);
+        }
+      }
     }
 
-    final dueAt = intervalDays == 0
+    // Active production modes (Cloze, Reverse, Sentence) reinforce memory slightly
+    if (rating != ReviewRating.again &&
+        (mode == PracticeMode.cloze ||
+            mode == PracticeMode.reverse ||
+            mode == PracticeMode.sentence)) {
+      nextS = (nextS * 1.05).clamp(0.1, 3650.0);
+    }
+
+    final int intervalDays = rating == ReviewRating.again
+        ? 0
+        : nextInterval(nextS, desiredRetention: desiredRetention);
+
+    final int dueAt = rating == ReviewRating.again
         ? ts.add(const Duration(minutes: 10)).millisecondsSinceEpoch
         : ts.add(Duration(days: intervalDays)).millisecondsSinceEpoch;
 
+    final WordStatus nextStatus = rating == ReviewRating.again
+        ? WordStatus.learning
+        : (intervalDays >= 21 ? WordStatus.mastered : WordStatus.learning);
+
+    final bool isLeech = card.isLeech || lapses >= leechThreshold;
+
     return card.copyWith(
       status: nextStatus,
-      reviews: reviews,
+      reviews: card.reviews + 1,
       lapses: lapses,
-      stability: stability,
-      difficulty: difficulty,
+      stability: nextS,
+      difficulty: nextD,
       intervalDays: intervalDays,
       dueAt: dueAt,
+      lastReviewedAt: nowMs,
+      isLeech: isLeech,
     );
   }
+
+  /// Human-readable preview label for each FSRS-5 rating button (e.g. "10m", "3d").
+  static String previewIntervalLabel(
+    VaultWord card,
+    ReviewRating rating, {
+    required PracticeMode mode,
+    DateTime? now,
+    double desiredRetention = 0.90,
+  }) {
+    if (rating == ReviewRating.again) return '10m';
+    final simulated = review(
+      card,
+      rating,
+      mode: mode,
+      now: now,
+      desiredRetention: desiredRetention,
+    );
+    final d = simulated.intervalDays;
+    if (d < 30) return '${d}d';
+    final months = (d / 30.0).round();
+    return '${months}mo';
+  }
+
+  /// Gentle Catch-Up Queue: prioritizes due cards by ascending Retrievability R(t,S)
+  /// (closest to forgetting first) and caps session size to prevent review avalanche guilt.
+  static List<VaultWord> buildGentleQueue(
+    List<VaultWord> words, {
+    required String scope,
+    int sessionCap = 20,
+    DateTime? now,
+  }) {
+    final ts = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    List<VaultWord> pool = List.of(words);
+
+    if (scope == 'due') {
+      final due = pool
+          .where((w) =>
+              w.status == WordStatus.newWord ||
+              w.dueAt == 0 ||
+              w.dueAt <= ts)
+          .toList();
+      pool = due.isNotEmpty
+          ? due
+          : pool.where((w) => w.status != WordStatus.mastered).toList();
+      if (pool.isEmpty) pool = List.of(words);
+    } else if (scope == 'weak') {
+      pool = pool
+          .where((w) =>
+              w.isLeech || w.lapses > 0 || w.status == WordStatus.learning)
+          .toList();
+    } else if (scope == 'starred') {
+      pool = pool.where((w) => w.starred).toList();
+    }
+
+    // Sort by ascending retrievability (most at-risk review cards first, then new words)
+    double score(VaultWord w) {
+      if (w.reviews == 0 || w.stability <= 0) return 0.95;
+      final elapsed = w.lastReviewedAt > 0
+          ? math.max(0.0, (ts - w.lastReviewedAt) / 86400000.0)
+          : 1.0;
+      return retrievability(elapsed, w.stability);
+    }
+
+    pool.sort((a, b) => score(a).compareTo(score(b)));
+    if (scope == 'due' && sessionCap > 0 && pool.length > sessionCap) {
+      return pool.sublist(0, sessionCap);
+    }
+    return pool;
+  }
 }
+
+/// Backward-compatible alias for Fsrs5Engine.
+typedef VaultSrsEngine = Fsrs5Engine;

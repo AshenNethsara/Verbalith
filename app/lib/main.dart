@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'core/audio_service.dart';
 import 'core/settings_store.dart';
 import 'core/theme.dart';
 import 'data/vault_repository.dart';
 import 'domain/vault_word.dart';
-import 'features/bento/bento_home_screen.dart';
+import 'features/home/home_screen.dart';
 import 'features/practice/practice_screen.dart';
 import 'features/vault/vault_screen.dart';
 import 'features/vault/word_editor_sheet.dart';
@@ -75,7 +76,6 @@ class _VerbalithShellState extends State<VerbalithShell> {
   int _tab = 0;
   bool _loading = true;
   List<VaultWord> _words = [];
-  int _todayReviews = 0;
   List<int> _heatmap14 = List.filled(14, 0);
 
   PracticeMode _practiceMode = PracticeMode.flashcard;
@@ -91,12 +91,10 @@ class _VerbalithShellState extends State<VerbalithShell> {
 
   Future<void> _refresh() async {
     final words = await _repo.getAllWords();
-    final today = await _repo.getTodayReviewCount();
     final hm = await _repo.get14DayHeatmap();
     if (!mounted) return;
     setState(() {
       _words = words;
-      _todayReviews = today;
       _heatmap14 = hm;
       _loading = false;
     });
@@ -115,8 +113,211 @@ class _VerbalithShellState extends State<VerbalithShell> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(existing == null ? 'Saved to vault' : 'Word updated'),
+            content:
+                Text(existing == null ? 'Saved to vault' : 'Word updated'),
           ),
+        );
+      }
+    }
+  }
+
+  Future<void> _openSettingsSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        return ListenableBuilder(
+          listenable: widget.settings,
+          builder: (context, _) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Preferences & Backup',
+                      style:
+                          TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 16),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Pronunciation Accent'),
+                      trailing: FilledButton.tonal(
+                        onPressed: widget.settings.toggleAccent,
+                        child: Text(
+                          widget.settings.accent == 'en-GB' ? 'UK' : 'US',
+                        ),
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Sinhala Hints (සිංහල)'),
+                      value: widget.settings.showSinhala,
+                      onChanged: (_) => widget.settings.toggleSinhala(),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Gentle Session Cap'),
+                      subtitle: Text(
+                        'Max ${widget.settings.sessionCap} due cards per session',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      trailing: SegmentedButton<int>(
+                        segments: const [
+                          ButtonSegment(value: 15, label: Text('15')),
+                          ButtonSegment(value: 20, label: Text('20')),
+                          ButtonSegment(value: 30, label: Text('30')),
+                        ],
+                        selected: {
+                          [15, 20, 30].contains(widget.settings.sessionCap)
+                              ? widget.settings.sessionCap
+                              : 20,
+                        },
+                        onSelectionChanged: (s) =>
+                            widget.settings.setSessionCap(s.first),
+                      ),
+                    ),
+                    const Divider(height: 24),
+                    const Text(
+                      'Vault Backup',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () async {
+                              final json = _repo.exportJsonString(_words);
+                              await Clipboard.setData(
+                                ClipboardData(text: json),
+                              );
+                              if (!context.mounted) return;
+                              Navigator.pop(sheetCtx);
+                              ScaffoldMessenger.of(this.context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('JSON backup copied'),
+                                ),
+                              );
+                            },
+                            child: const Text('Copy JSON'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () async {
+                              final csv = _repo.exportCsvString(_words);
+                              await Clipboard.setData(ClipboardData(text: csv));
+                              if (!context.mounted) return;
+                              Navigator.pop(sheetCtx);
+                              ScaffoldMessenger.of(this.context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('CSV backup copied'),
+                                ),
+                              );
+                            },
+                            child: const Text('Copy CSV'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton.tonal(
+                            onPressed: () async {
+                              Navigator.pop(sheetCtx);
+                              await _openImportDialog();
+                            },
+                            child: const Text('Import'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          onPressed: () async {
+                            await _repo.seedStarterSamples();
+                            await _refresh();
+                            if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                          },
+                          child: const Text('Load 3 sample words'),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            await _repo.clearAll();
+                            await _refresh();
+                            if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: VerbalithColors.rose,
+                          ),
+                          child: const Text('Clear vault'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _openImportDialog() async {
+    final ctrl = TextEditingController();
+    final imported = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Import JSON Backup'),
+        content: TextField(
+          controller: ctrl,
+          maxLines: 6,
+          decoration: const InputDecoration(
+            hintText: 'Paste Verbalith JSON array...',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              try {
+                final count = await _repo.importJsonString(ctrl.text);
+                if (ctx.mounted) Navigator.pop(ctx, count);
+              } catch (_) {
+                if (ctx.mounted) {
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    const SnackBar(content: Text('Invalid JSON format')),
+                  );
+                }
+              }
+            },
+            child: const Text('Import'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (imported != null) {
+      await _refresh();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imported $imported words')),
         );
       }
     }
@@ -125,8 +326,6 @@ class _VerbalithShellState extends State<VerbalithShell> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final border =
-        isDark ? VerbalithColors.borderDark : VerbalithColors.borderLight;
 
     return Scaffold(
       appBar: AppBar(
@@ -161,56 +360,20 @@ class _VerbalithShellState extends State<VerbalithShell> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: widget.settings.toggleAccent,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(38, 34),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            child: Text(
-              widget.settings.accent == 'en-GB' ? 'UK' : 'US',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-            ),
-          ),
-          TextButton(
-            onPressed: widget.settings.toggleSinhala,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(38, 34),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              foregroundColor: widget.settings.showSinhala
-                  ? VerbalithColors.indigo
-                  : (isDark ? Colors.white54 : Colors.black45),
-            ),
-            child: const Text('සිං',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          ),
           IconButton(
+            tooltip: 'Toggle theme',
             onPressed: widget.settings.toggleDark,
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              size: 19,
+              size: 20,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12, left: 2),
-            child: FilledButton.icon(
-              onPressed: () => _openEditor(),
-              style: FilledButton.styleFrom(
-                backgroundColor:
-                    isDark ? Colors.white : const Color(0xFF18181B),
-                foregroundColor: isDark ? Colors.black : Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                minimumSize: const Size(0, 34),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('Add',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-            ),
+          IconButton(
+            tooltip: 'Preferences & Backup',
+            onPressed: _openSettingsSheet,
+            icon: const Icon(Icons.tune_rounded, size: 20),
           ),
+          const SizedBox(width: 6),
         ],
       ),
       body: _loading
@@ -218,33 +381,22 @@ class _VerbalithShellState extends State<VerbalithShell> {
           : IndexedStack(
               index: _tab,
               children: [
-                BentoHomeScreen(
+                HomeScreen(
                   words: _words,
-                  todayReviews: _todayReviews,
                   heatmap14: _heatmap14,
                   settings: widget.settings,
                   audio: widget.audio,
                   onAddWord: () => _openEditor(),
+                  onSeedSamples: () async {
+                    await _repo.seedStarterSamples();
+                    await _refresh();
+                  },
                   onLaunchPractice: (mode, {String scope = 'due'}) {
                     setState(() {
                       _practiceMode = mode;
                       _practiceScope = scope;
                       _tab = 1;
                     });
-                  },
-                  onOpenVaultFilter: ({String? status, String? tag}) {
-                    setState(() {
-                      _vaultStatus = status ?? 'all';
-                      _vaultTag = tag ?? 'All';
-                      _tab = 2;
-                    });
-                  },
-                  onExportJson: () => _repo.exportJsonString(_words),
-                  onExportCsv: () => _repo.exportCsvString(_words),
-                  onImportJson: (raw) async {
-                    final count = await _repo.importJsonString(raw);
-                    await _refresh();
-                    return count;
                   },
                 ),
                 PracticeScreen(
@@ -253,8 +405,12 @@ class _VerbalithShellState extends State<VerbalithShell> {
                   initialScope: _practiceScope,
                   settings: widget.settings,
                   audio: widget.audio,
-                  onWordReviewed: (updated) async {
-                    await _repo.recordReview(updated);
+                  onWordReviewed: (updated, rating, mode) async {
+                    await _repo.recordReview(
+                      updated,
+                      rating: rating,
+                      mode: mode,
+                    );
                     await _refresh();
                   },
                   onSaveSentence: (updated) async {
@@ -297,91 +453,34 @@ class _VerbalithShellState extends State<VerbalithShell> {
                 ),
               ],
             ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: isDark
-                ? VerbalithColors.elevatedDark
-                : VerbalithColors.surfaceLight,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: border),
-          ),
-          child: Row(
-            children: [
-              _NavDockItem(
-                label: 'Bento',
-                icon: Icons.grid_view_rounded,
-                active: _tab == 0,
-                onTap: () => setState(() => _tab = 0),
-              ),
-              _NavDockItem(
-                label: 'Practice',
-                icon: Icons.bolt_rounded,
-                active: _tab == 1,
-                onTap: () => setState(() => _tab = 1),
-              ),
-              _NavDockItem(
-                label: 'Vault',
-                icon: Icons.layers_rounded,
-                active: _tab == 2,
-                onTap: () => setState(() => _tab = 2),
-              ),
-            ],
-          ),
-        ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _openEditor(),
+        backgroundColor: VerbalithColors.indigo,
+        foregroundColor: Colors.white,
+        tooltip: 'Add word',
+        child: const Icon(Icons.add_rounded),
       ),
-    );
-  }
-}
-
-class _NavDockItem extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _NavDockItem({
-    required this.label,
-    required this.icon,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = isDark ? Colors.white : const Color(0xFF18181B);
-    final activeFg = isDark ? Colors.black : Colors.white;
-    final inactiveFg = isDark ? Colors.white54 : Colors.black54;
-
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: active ? activeBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (idx) => setState(() => _tab = idx),
+        height: 68,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: active ? activeFg : inactiveFg),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active ? activeFg : inactiveFg,
-                ),
-              ),
-            ],
+          NavigationDestination(
+            icon: Icon(Icons.bolt_outlined),
+            selectedIcon: Icon(Icons.bolt_rounded),
+            label: 'Practice',
           ),
-        ),
+          NavigationDestination(
+            icon: Icon(Icons.bookmarks_outlined),
+            selectedIcon: Icon(Icons.bookmarks_rounded),
+            label: 'Vault',
+          ),
+        ],
       ),
     );
   }
