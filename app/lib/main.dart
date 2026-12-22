@@ -80,8 +80,8 @@ class _VerbalithShellState extends State<VerbalithShell> {
 
   PracticeMode _practiceMode = PracticeMode.flashcard;
   String _practiceScope = 'due';
-  String _vaultStatus = 'all';
-  String _vaultTag = 'All';
+  final String _vaultStatus = 'all';
+  final String _vaultTag = 'All';
 
   @override
   void initState() {
@@ -196,13 +196,13 @@ class _VerbalithShellState extends State<VerbalithShell> {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () async {
+                              final messenger = ScaffoldMessenger.of(this.context);
                               final json = _repo.exportJsonString(_words);
                               await Clipboard.setData(
                                 ClipboardData(text: json),
                               );
-                              if (!context.mounted) return;
-                              Navigator.pop(sheetCtx);
-                              ScaffoldMessenger.of(this.context).showSnackBar(
+                              if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                              messenger.showSnackBar(
                                 const SnackBar(
                                   content: Text('JSON backup copied'),
                                 ),
@@ -215,11 +215,11 @@ class _VerbalithShellState extends State<VerbalithShell> {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () async {
+                              final messenger = ScaffoldMessenger.of(this.context);
                               final csv = _repo.exportCsvString(_words);
                               await Clipboard.setData(ClipboardData(text: csv));
-                              if (!context.mounted) return;
-                              Navigator.pop(sheetCtx);
-                              ScaffoldMessenger.of(this.context).showSnackBar(
+                              if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                              messenger.showSnackBar(
                                 const SnackBar(
                                   content: Text('CSV backup copied'),
                                 ),

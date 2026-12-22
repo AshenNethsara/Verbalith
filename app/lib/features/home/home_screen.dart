@@ -269,8 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 6),
               Wrap(
-                crossAxisAlignment: WrapCrossAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 10,
                 children: [
                   Text(
